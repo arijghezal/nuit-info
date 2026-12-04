@@ -1,0 +1,316 @@
+/* ==========================================================================
+   L'interface évolue avec les années.
+   Chaque salle applique le style d'interface de son époque, en gardant la
+   palette Nuit de l'Info 2026 (navy, blanc cassé, or) :
+   2006 Web 2.0 brillant · 2012 design plat · 2016 Material · 2022 doux arrondi
+   2031 abyssal sombre · 2035 civique chaleureux · 2040 bio-organique · 2046 hologramme
+   ========================================================================== */
+
+.era {
+  --e-bg: var(--bg);
+  --e-text: var(--navy);
+  --e-muted: var(--muted);
+  --e-surface: var(--paper);
+  --e-surface-2: var(--bg-2);
+  --e-border: var(--line);
+  --e-radius: 16px;
+  --e-radius-btn: 999px;
+  --e-shadow: var(--shadow-sm);
+  --e-font: var(--font);
+  --e-head: var(--font);
+  --e-primary: var(--navy);
+  --e-primary-text: #fff;
+  --e-accent: var(--gold);
+  --e-input: var(--paper);
+  --e-ok: var(--ok);
+  --e-bad: var(--danger);
+  --e-warn: var(--warn);
+  --e-code-bg: #0f1c3d;
+  --e-code-text: #dfe7ff;
+  --e-head-weight: 800;
+  --e-btn-transform: none;
+
+  min-height: 100vh;
+  background: var(--e-bg);
+  color: var(--e-text);
+  font-family: var(--e-font);
+}
+
+.era h1, .era h2, .era h3, .era h4 { font-family: var(--e-head); font-weight: var(--e-head-weight); }
+
+/* ---------- Composants génériques utilisés par tous les jeux ---------- */
+.e-panel {
+  background: var(--e-surface);
+  border: 1px solid var(--e-border);
+  border-radius: var(--e-radius);
+  box-shadow: var(--e-shadow);
+}
+.e-panel__head {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  border-bottom: 1px solid var(--e-border); font-weight: 800; font-size: .92rem;
+}
+.e-panel__body { padding: 16px; }
+.e-sub { background: var(--e-surface-2); border-radius: calc(var(--e-radius) * .7); }
+
+.e-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: var(--e-radius-btn);
+  border: 1.5px solid var(--e-border); background: var(--e-surface); color: var(--e-text);
+  font-weight: 700; font-size: .9rem; text-transform: var(--e-btn-transform);
+  transition: transform .15s var(--ease), background .15s, box-shadow .15s, border-color .15s;
+}
+.e-btn:hover:not([disabled]) { border-color: var(--e-text); }
+.e-btn:active:not([disabled]) { transform: translateY(1px); }
+.e-btn[disabled] { opacity: .45; cursor: not-allowed; }
+.e-btn svg { width: 16px; height: 16px; flex: none; }
+.e-btn--primary { background: var(--e-primary); color: var(--e-primary-text); border-color: var(--e-primary); }
+.e-btn--primary:hover:not([disabled]) { filter: brightness(1.12); border-color: var(--e-primary); }
+.e-btn--accent { background: var(--e-accent); color: var(--navy); border-color: var(--e-accent); }
+.e-btn--sm { padding: 6px 12px; font-size: .8rem; }
+.e-btn--on { background: var(--e-primary); color: var(--e-primary-text); border-color: var(--e-primary); }
+
+.e-input, .e-select {
+  background: var(--e-input); color: var(--e-text); border: 1.5px solid var(--e-border);
+  border-radius: calc(var(--e-radius) * .6); padding: 8px 10px; font-size: .9rem;
+}
+.e-select { padding-right: 28px; }
+.e-range { width: 100%; accent-color: var(--e-primary); }
+
+.e-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  font-size: .74rem; font-weight: 800; background: var(--e-surface-2); color: var(--e-text);
+}
+.e-badge--ok { background: color-mix(in srgb, var(--e-ok) 16%, transparent); color: var(--e-ok); }
+.e-badge--bad { background: color-mix(in srgb, var(--e-bad) 14%, transparent); color: var(--e-bad); }
+.e-badge--warn { background: color-mix(in srgb, var(--e-warn) 16%, transparent); color: var(--e-warn); }
+
+.e-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.e-tab {
+  padding: 8px 14px; border: 0; background: transparent; color: var(--e-muted);
+  border-radius: calc(var(--e-radius) * .6); font-weight: 700; font-size: .86rem;
+}
+.e-tab[aria-selected="true"] { background: var(--e-primary); color: var(--e-primary-text); }
+
+.e-meter { height: 8px; border-radius: 99px; background: var(--e-surface-2); overflow: hidden; }
+.e-meter > span { display: block; height: 100%; border-radius: 99px; background: var(--e-primary); transition: width .6s var(--ease); }
+
+.e-code {
+  font-family: var(--mono); font-size: .82rem; line-height: 1.55;
+  background: var(--e-code-bg); color: var(--e-code-text); border-radius: calc(var(--e-radius) * .6);
+}
+
+.e-note { font-size: .82rem; color: var(--e-muted); }
+.e-kicker { font-family: var(--mono); font-size: .74rem; letter-spacing: .02em; color: var(--e-muted); text-transform: uppercase; }
+
+/* ====================== 2006 · Web 2.0 brillant ====================== */
+.era-2006 {
+  --e-bg: repeating-linear-gradient(0deg, #e6ecf7 0 2px, #dfe7f4 2px 4px);
+  --e-surface: #ffffff;
+  --e-surface-2: #eef2fa;
+  --e-border: #9fb0d0;
+  --e-radius: 8px;
+  --e-radius-btn: 14px;
+  --e-shadow: 0 1px 0 #fff inset, 0 2px 6px rgba(21, 38, 81, .25);
+  --e-font: Tahoma, Verdana, 'Segoe UI', sans-serif;
+  --e-head: 'Trebuchet MS', 'Lucida Grande', Tahoma, sans-serif;
+  --e-head-weight: 700;
+  --e-muted: #55617f;
+  --e-code-bg: #0b1633;
+  --e-code-text: #b8f5b0;
+  font-size: 14px;
+}
+.era-2006 .e-panel__head {
+  background: linear-gradient(#4d6bb3, #2a4686 50%, #1f3a78 51%, #2c4d93);
+  color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,.4);
+  border-radius: 7px 7px 0 0; border-bottom: 1px solid #10234f;
+}
+.era-2006 .e-btn {
+  background: linear-gradient(#ffffff, #e6ebf5 50%, #d7deee 51%, #e9eef8);
+  border: 1px solid #8a9cc2; box-shadow: 0 1px 2px rgba(0,0,0,.2), inset 0 1px 0 #fff;
+  text-shadow: 0 1px 0 #fff;
+}
+.era-2006 .e-btn--primary, .era-2006 .e-btn--on, .era-2006 .e-tab[aria-selected="true"] {
+  background: linear-gradient(#6a86cc, #2d4b8f 50%, #1d3570 51%, #2f5199);
+  color: #fff; border: 1px solid #10234f; text-shadow: 0 -1px 0 rgba(0,0,0,.45);
+  box-shadow: 0 2px 4px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.era-2006 .e-btn--accent {
+  background: linear-gradient(#ffe98a, #f2c94c 50%, #e0b020 51%, #f3cd55);
+  border: 1px solid #a07c0e; color: #3a2a00;
+}
+.era-2006 .e-input, .era-2006 .e-select { box-shadow: inset 0 2px 3px rgba(0,0,0,.12); border-radius: 3px; border-color: #8a9cc2; }
+.era-2006 .room__title { text-shadow: 0 1px 0 #fff, 0 2px 6px rgba(21,38,81,.25); }
+.era-2006 .e-meter > span { background: linear-gradient(#7ea0e8, #2d4b8f); }
+
+/* ====================== 2012 · Design plat (Metro) ====================== */
+.era-2012 {
+  --e-bg: #f1f1f1;
+  --e-surface: #ffffff;
+  --e-surface-2: #e9e9e9;
+  --e-border: #d8d8d8;
+  --e-radius: 0px;
+  --e-radius-btn: 0px;
+  --e-shadow: none;
+  --e-font: 'Segoe UI', 'Open Sans', 'Helvetica Neue', Arial, sans-serif;
+  --e-head: 'Segoe UI Light', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --e-head-weight: 300;
+  --e-btn-transform: uppercase;
+  --e-muted: #6d6d6d;
+  --e-code-bg: #1e1e1e;
+  --e-code-text: #f1f1f1;
+}
+.era-2012 .e-panel__head { background: var(--navy); color: #fff; font-weight: 400; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; }
+.era-2012 .e-btn { border-width: 2px; letter-spacing: .06em; font-weight: 600; font-size: .78rem; }
+.era-2012 .room__title { letter-spacing: -0.02em; }
+
+/* ====================== 2016 · Material ====================== */
+.era-2016 {
+  --e-bg: #eceff1;
+  --e-surface: #ffffff;
+  --e-surface-2: #f5f5f5;
+  --e-border: transparent;
+  --e-radius: 2px;
+  --e-radius-btn: 2px;
+  --e-shadow: 0 2px 2px rgba(0,0,0,.14), 0 3px 1px -2px rgba(0,0,0,.12), 0 1px 5px rgba(0,0,0,.2);
+  --e-font: 'Roboto', 'Segoe UI', Arial, sans-serif;
+  --e-head: 'Roboto', 'Segoe UI', Arial, sans-serif;
+  --e-head-weight: 500;
+  --e-btn-transform: uppercase;
+  --e-muted: rgba(0,0,0,.54);
+  --e-text: rgba(0,0,0,.87);
+  --e-code-bg: #263238;
+  --e-code-text: #eceff1;
+}
+.era-2016 .e-panel__head { border-bottom: 1px solid rgba(0,0,0,.08); font-weight: 500; }
+.era-2016 .e-btn { border: 0; box-shadow: 0 2px 2px rgba(0,0,0,.14), 0 1px 5px rgba(0,0,0,.12); letter-spacing: .04em; font-weight: 500; }
+.era-2016 .e-btn:hover:not([disabled]) { box-shadow: 0 4px 5px rgba(0,0,0,.14), 0 1px 10px rgba(0,0,0,.12); }
+.era-2016 .e-input, .era-2016 .e-select { border: 0; border-bottom: 2px solid rgba(0,0,0,.25); border-radius: 0; background: transparent; }
+.era-2016 .e-tab[aria-selected="true"] { background: transparent; color: var(--navy); box-shadow: inset 0 -3px 0 var(--gold); border-radius: 0; }
+
+/* ====================== 2022 · Doux et arrondi ====================== */
+.era-2022 {
+  --e-bg: radial-gradient(1200px 600px at 90% -10%, #e3e9f7 0%, transparent 60%), #f6f7fb;
+  --e-surface: rgba(255,255,255,.86);
+  --e-surface-2: #eef1f8;
+  --e-border: #e3e7f1;
+  --e-radius: 20px;
+  --e-radius-btn: 12px;
+  --e-shadow: 0 1px 2px rgba(21,38,81,.06), 0 8px 24px -12px rgba(21,38,81,.18);
+  --e-font: var(--font);
+  --e-head: var(--font);
+}
+.era-2022 .e-panel { backdrop-filter: blur(10px); }
+
+/* ====================== 2031 · Abyssal (datacenters sous-marins) ====================== */
+.era-2031 {
+  --e-bg: radial-gradient(900px 500px at 70% 0%, #1d3d7a 0%, transparent 60%), linear-gradient(180deg, #0c1a3d, #050c22);
+  --e-text: #e6eeff;
+  --e-muted: #8fa3cc;
+  --e-surface: rgba(16, 34, 78, .72);
+  --e-surface-2: rgba(120, 170, 255, .08);
+  --e-border: rgba(130, 180, 255, .22);
+  --e-radius: 14px;
+  --e-radius-btn: 10px;
+  --e-shadow: 0 0 0 1px rgba(110,200,255,.05), 0 20px 50px -20px rgba(0,0,0,.6);
+  --e-font: 'Space Grotesk', var(--font);
+  --e-head: 'Space Grotesk', var(--font);
+  --e-head-weight: 700;
+  --e-primary: #6fd3ff;
+  --e-primary-text: #04122e;
+  --e-accent: var(--gold);
+  --e-input: rgba(4, 14, 40, .6);
+  --e-ok: #4fe0a8;
+  --e-bad: #ff6b7a;
+  --e-warn: #ffc95c;
+  --e-code-bg: rgba(0,0,0,.35);
+}
+.era-2031 .e-panel { backdrop-filter: blur(10px); }
+
+/* ====================== 2035 · Civique chaleureux ====================== */
+.era-2035 {
+  --e-bg: radial-gradient(900px 500px at 10% 0%, #fff2cf 0%, transparent 55%), #f8f4ec;
+  --e-surface: #fffdf8;
+  --e-surface-2: #f2ebdd;
+  --e-border: #e8dfcc;
+  --e-radius: 26px;
+  --e-radius-btn: 999px;
+  --e-shadow: 0 10px 30px -18px rgba(80,60,20,.35);
+  --e-muted: #7b7262;
+  --e-primary: var(--navy);
+  --e-accent: #f2b632;
+  --e-ok: #2f8a5b;
+}
+
+/* ====================== 2040 · Bio-organique (axolotl) ====================== */
+.era-2040 {
+  --e-bg: radial-gradient(800px 500px at 85% 5%, #ffd9e6 0%, transparent 60%), radial-gradient(700px 500px at 0% 100%, #dfe8ff 0%, transparent 60%), #fbf6fa;
+  --e-surface: rgba(255,255,255,.78);
+  --e-surface-2: #fbe9f0;
+  --e-border: #f1d6e2;
+  --e-radius: 30px;
+  --e-radius-btn: 999px;
+  --e-shadow: 0 16px 40px -22px rgba(170, 60, 110, .4);
+  --e-primary: var(--navy);
+  --e-accent: #f08aa6;
+  --e-muted: #8a6f80;
+}
+.era-2040 .e-panel { backdrop-filter: blur(14px); }
+
+/* ====================== 2046 · Hologramme à l'aube ====================== */
+.era-2046 {
+  --e-bg: radial-gradient(1200px 560px at 50% 2%, rgba(246, 210, 120, .62) 0%, rgba(240, 140, 120, .22) 38%, transparent 68%), linear-gradient(180deg, #1f336e 0%, #0c1636 58%, #070d24 100%);
+  --e-text: #f3f6ff;
+  --e-muted: #a9b6d8;
+  --e-surface: rgba(255,255,255,.07);
+  --e-surface-2: rgba(255,255,255,.06);
+  --e-border: rgba(255,255,255,.16);
+  --e-radius: 22px;
+  --e-radius-btn: 999px;
+  --e-shadow: 0 30px 60px -30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  --e-font: 'Space Grotesk', var(--font);
+  --e-head: 'Space Grotesk', var(--font);
+  --e-head-weight: 700;
+  --e-primary: var(--gold);
+  --e-primary-text: var(--navy);
+  --e-accent: #ffb08a;
+  --e-input: rgba(255,255,255,.08);
+  --e-ok: #5fe3b0;
+  --e-bad: #ff7c8a;
+  --e-warn: #ffd166;
+  --e-code-bg: rgba(0,0,0,.3);
+}
+.era-2046 .e-panel { backdrop-filter: blur(16px); }
+
+/* Lisibilité des onglets dans les bandeaux colorés (2006 / 2012 / 2016) */
+.era-2006 .e-panel__head .e-tab,
+.era-2012 .e-panel__head .e-tab,
+.era-2016 .e-panel__head .e-tab { color: rgba(255, 255, 255, .78); }
+.era-2006 .e-panel__head .e-tab[aria-selected="true"],
+.era-2012 .e-panel__head .e-tab[aria-selected="true"],
+.era-2016 .e-panel__head .e-tab[aria-selected="true"] { color: #fff; background: rgba(255, 255, 255, .22); box-shadow: none; }
+
+/* Badges posés sur un bandeau de couleur (2006 / 2012 / 2016) : fond opaque pour le contraste */
+.era-2006 .e-panel__head .e-badge,
+.era-2012 .e-panel__head .e-badge,
+.era-2016 .e-panel__head .e-badge,
+.era-2006 .room-bar .e-badge,
+.era-2012 .room-bar .e-badge,
+.era-2016 .room-bar .e-badge { background: #fff; color: var(--navy); }
+.era-2006 .e-panel__head .e-badge--ok,
+.era-2012 .e-panel__head .e-badge--ok,
+.era-2016 .e-panel__head .e-badge--ok,
+.era-2006 .room-bar .e-badge--ok,
+.era-2012 .room-bar .e-badge--ok,
+.era-2016 .room-bar .e-badge--ok { background: #dff3ea; color: #16694a; }
+.era-2006 .e-panel__head .e-badge--bad,
+.era-2012 .e-panel__head .e-badge--bad,
+.era-2016 .e-panel__head .e-badge--bad,
+.era-2006 .room-bar .e-badge--bad,
+.era-2012 .room-bar .e-badge--bad,
+.era-2016 .room-bar .e-badge--bad { background: #fde4e6; color: #a81d28; }
+
+/* Barre de salle : ne pas rogner les éléments sur petit écran */
+@media (max-width: 720px) {
+  .room-bar__inner { height: auto; min-height: 56px; padding: 8px 0; flex-wrap: wrap; }
+  .room-bar__crumb strong { font-size: .92rem; }
+}
