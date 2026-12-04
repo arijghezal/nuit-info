@@ -36,8 +36,15 @@ const brut = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_EVOLVE
 /** L'origine d'EVOLVE, ou null si la valeur fournie n'en est pas une. */
 export const EVOLVE_ORIGINE = origineExacte(brut);
 
-/** L'adresse chargée dans l'iframe. */
-export const EVOLVE_URL = EVOLVE_ORIGINE ? `${EVOLVE_ORIGINE}/` : null;
+/**
+ * L'adresse chargée dans l'iframe.
+ *
+ * `?embed=1` demande à EVOLVE de masquer sa propre en-tête : la fenêtre du
+ * musée le nomme déjà, et ce bandeau coûtait environ 300 px avant la première
+ * ligne de conversation. Un EVOLVE qui ne connaît pas ce paramètre l'ignore
+ * simplement — rien ne casse en attendant son déploiement.
+ */
+export const EVOLVE_URL = EVOLVE_ORIGINE ? `${EVOLVE_ORIGINE}/?embed=1` : null;
 
 /** Faute de configuration lisible, le compagnon reste muet plutôt que bavard. */
 export const EVOLVE_CONFIGURE = EVOLVE_ORIGINE !== null;
