@@ -1,6 +1,6 @@
 import { Topbar, Footer, Sparkle } from '../components/Layout.jsx';
 import Icon, { NODE_ICON } from '../components/Icon.jsx';
-import { ISOLATED, NODES, NODE_BY_ID, STATUS_LABEL } from '../data/nodes.js';
+import { NODES, NODE_BY_ID, QUETES_ANNEXES, STATUS_LABEL } from '../data/nodes.js';
 import { useProgress } from '../state/progress.jsx';
 import moonGold from '../assets/moon-gold.png';
 import moonWhite from '../assets/moon-white.png';
@@ -142,6 +142,44 @@ export default function Accueil() {
           <div className="programme__head">
             <p className="kicker mono"><span className="kicker__sq" /> Parcours</p>
             <h2 className="programme__title">Programme</h2>
+
+            {/* ---------- Quêtes annexes : tout ce qui n'est pas dans la chaîne ---------- */}
+            <section className="sidequests" aria-labelledby="t-annexes">
+              <p className="sidequests__kicker mono">
+                <Icon name="unlock" size={13} /> Quêtes annexes
+              </p>
+              <h3 id="t-annexes" className="sidequests__titre">Hors chaîne causale</h3>
+              <p className="sidequests__lead">
+                À côté des huit salles, des parcours que nulle cause n'ouvre.
+              </p>
+              <ul className="sidequests__list">
+                {QUETES_ANNEXES.map((q) => (
+                  <li key={q.id}>
+                    <a
+                      href={q.href}
+                      className={`sq ${q.externe ? 'sq--externe' : ''}`}
+                      {...(q.externe ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    >
+                      <span className="sq__ic"><Icon name={q.icone} size={22} /></span>
+                      <span className="sq__txt">
+                        <strong>
+                          {q.titre}
+                          {q.externe && (
+                            <>
+                              {' '}
+                              <Icon name="external" size={13} />
+                              <span className="sr-only"> (ouvre un autre site dans un nouvel onglet)</span>
+                            </>
+                          )}
+                        </strong>
+                        <span className="sq__meta mono">{q.meta}</span>
+                        <span className="sq__desc">{q.desc}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
           </div>
           <ol className="programme__list">
             {NODES.map((n, i) => {
@@ -172,22 +210,6 @@ export default function Accueil() {
               );
             })}
           </ol>
-
-          <p className="annexe-bloc__kicker" style={{ marginTop: 32 }}>
-            <Icon name="unlock" size={13} /> Et à côté du parcours, hors chaîne causale
-          </p>
-          <a href="#/annexe" className="annexe-bloc__card">
-            <span className="annexe-bloc__ic"><Icon name="book" size={26} /></span>
-            <span className="annexe-bloc__txt">
-              <strong>{ISOLATED.title}</strong>
-              <span className="annexe-bloc__an">2006 → 2046 · {ISOLATED.game.genre}</span>
-              <span className="annexe-bloc__desc">
-                Une salle annexe qu'aucune cause n'ouvre et dont rien ne découle : les mêmes quarante ans,
-                racontés du point de vue d'une seule personne.
-              </span>
-            </span>
-            <span className="annexe-bloc__go"><Icon name="arrowRight" /></span>
-          </a>
         </section>
 
         <section className="container final-cta">

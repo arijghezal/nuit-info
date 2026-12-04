@@ -247,3 +247,42 @@ export const ISOLATED = {
   because:
     "Rien ne l'ouvre et rien n'en découle : c'est le seul nœud du musée que la causalité ne commande pas. Il raconte les mêmes quarante ans que la frise, du point de vue d'une seule personne.",
 };
+
+/* ==========================================================================
+   LES QUÊTES ANNEXES
+
+   À gauche du parcours principal : ce qui ne tient pas dans la chaîne causale
+   des huit salles. La dernière pensée humaine (le nœud isolé du musée) et les
+   défis annexes de l'équipe, qui vivent sur leurs propres sites — on quitte
+   alors le musée, et le lien le dit.
+   ========================================================================== */
+
+export const QUETES_ANNEXES = [
+  {
+    id: 'pensee',
+    href: '#/annexe',
+    externe: false,
+    icone: 'book',
+    titre: ISOLATED.title,
+    meta: '2006 → 2046 · Aventure pixel 2D',
+    desc: "Le nœud isolé du musée : aucune cause ne l'ouvre, rien n'en découle. Les mêmes quarante ans, vus par une seule personne.",
+  },
+  {
+    id: 'cyber',
+    href: 'https://ysfffff-l.github.io/cybersecurity/index.html',
+    externe: true,
+    icone: 'terminal',
+    titre: 'Cyber Escape Challenge',
+    meta: 'Défi annexe · cybersécurité',
+    desc: "Le défi cybersécurité de l'équipe, sur son propre site.",
+  },
+  {
+    id: 'pingouin',
+    href: 'https://aziz-mgr.github.io/nuit-de-l-info-penguin-/',
+    externe: true,
+    icone: 'penguin',
+    titre: 'Le pingouin prend la page !',
+    meta: 'Défi annexe · le pingouin s’invite',
+    desc: "Le défi du pingouin, sur son propre site.",
+  },
+];

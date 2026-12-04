@@ -95,6 +95,55 @@
 .prog.is-locked { opacity: .62; }
 .prog.is-locked .prog__icon { background: var(--slate); }
 
+
+/* ---------- Quêtes annexes (colonne de gauche du programme) ----------
+   Un panneau navy posé à gauche des huit salles : il délimite le parcours
+   causal d'un côté, et rassemble de l'autre ce qui n'y entre pas. */
+.sidequests {
+  margin-top: 28px; background: var(--navy); color: #fff;
+  border-radius: var(--r-lg); padding: 22px 20px 20px;
+  box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.sidequests::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(420px 160px at 90% -20%, rgba(234, 196, 49, .22), transparent 70%);
+}
+.sidequests > * { position: relative; }
+.sidequests__kicker {
+  display: flex; align-items: center; gap: 7px;
+  font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 8px;
+}
+.sidequests__titre { font-size: 1.5rem; letter-spacing: -0.03em; }
+.sidequests__lead { font-size: .86rem; color: #b9c4e2; margin-top: 8px; }
+.sidequests__list { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+
+.sq {
+  display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start;
+  padding: 14px 16px; text-decoration: none; color: #fff;
+  background: rgba(255, 255, 255, .05);
+  border: 1.5px dashed rgba(246, 210, 120, .45); border-radius: 14px;
+  transition: border-color .2s var(--ease), transform .2s var(--ease), background .2s;
+}
+.sq:hover { border-color: var(--gold); background: rgba(246, 210, 120, .12); transform: translateY(-2px); }
+.sq__ic {
+  width: 44px; height: 44px; display: grid; place-items: center; flex: none;
+  background: rgba(246, 210, 120, .14); border-radius: 11px; color: var(--gold);
+}
+.sq__txt { display: grid; gap: 3px; min-width: 0; }
+.sq__txt strong { font-size: 1rem; letter-spacing: -0.02em; line-height: 1.25; }
+.sq__txt strong svg { display: inline; vertical-align: -1px; color: var(--gold); }
+.sq__meta { font-size: .7rem; color: var(--gold); }
+.sq__desc { font-size: .8rem; line-height: 1.5; color: #b9c4e2; }
+.sq--externe { border-style: solid; border-color: rgba(255, 255, 255, .18); }
+.sq--externe:hover { border-color: var(--gold); }
+
+@media (max-width: 900px) {
+  .sidequests { margin-top: 20px; }
+  .sidequests__list { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+
 .final-cta { margin-top: 80px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
 .final-cta h2 { font-size: clamp(2.4rem, 6vw, 4.6rem); letter-spacing: -0.055em; }
 
