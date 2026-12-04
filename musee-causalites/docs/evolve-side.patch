@@ -1,5 +1,5 @@
 diff --git a/src/app/App.tsx b/src/app/App.tsx
-index 78f41d7..2075f24 100644
+index 78f41d7..af36d1a 100644
 --- a/src/app/App.tsx
 +++ b/src/app/App.tsx
 @@ -27,8 +27,24 @@ function statusKey(status: ReturnType<typeof generationStatus>) {
@@ -99,6 +99,153 @@ index 78f41d7..2075f24 100644
  
        {applyUpdate ? (
          <UpdateNotice
+@@ -98,7 +125,13 @@ export default function App() {
+         <EvolutionNotice generation={progress.notice} locale={locale} onDismiss={progress.dismissNotice} />
+       ) : null}
+ 
+-      <main className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:py-6">
++      <main
++        className={
++          embedded
++            ? "mx-auto grid w-full max-w-6xl flex-1 items-start gap-3 px-2 py-2"
++            : "mx-auto grid w-full max-w-6xl flex-1 items-start gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:py-6"
++        }
++      >
+         {quizGeneration ? (
+           <Suspense
+             fallback={
+@@ -126,6 +159,7 @@ export default function App() {
+             locale={locale}
+             conversation={conversation}
+             evolving={progress.notice !== null}
++            embedded={embedded}
+           />
+         ) : null}
+ 
+diff --git a/src/features/chat/ChatPanel.tsx b/src/features/chat/ChatPanel.tsx
+index 8db976f..63ab5af 100644
+--- a/src/features/chat/ChatPanel.tsx
++++ b/src/features/chat/ChatPanel.tsx
+@@ -37,6 +37,13 @@ interface ChatPanelProps {
+   locale: Locale;
+   conversation: Conversation;
+   evolving?: boolean;
++  /**
++   * Inside the museum's floating window the page is short and already framed.
++   * 70vh of that window, minus this panel's own header and composer, left the
++   * transcript about two lines tall. Embedded, the panel takes the window
++   * instead, and the transcript keeps the remainder.
++   */
++  embedded?: boolean;
+ }
+ 
+ export function ChatPanel({
+@@ -46,6 +53,7 @@ export function ChatPanel({
+   locale,
+   conversation,
+   evolving = false,
++  embedded = false,
+ }: ChatPanelProps) {
+   const {
+     messages,
+@@ -83,22 +91,41 @@ export function ChatPanel({
+       aria-labelledby="conversation-heading"
+       data-generation={generation}
+       data-evolving={evolving ? "true" : "false"}
+-      className="flex h-[min(44rem,70vh)] min-h-[22rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm"
++      className={
++        embedded
++          ? "flex h-[calc(100svh-5.25rem)] min-h-[17rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm"
++          : "flex h-[min(44rem,70vh)] min-h-[22rem] min-w-0 flex-col overflow-hidden rounded-2xl border border-navy/10 bg-white shadow-sm"
++      }
+     >
+       <div
+         className={
+-          workspace
+-            ? "flex flex-col gap-3 border-b border-white/15 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5"
+-            : "flex flex-col gap-3 border-b border-navy/10 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5"
++          embedded
++            ? (workspace
++                ? "flex flex-wrap items-center justify-between gap-2 border-b border-white/15 px-3 py-2"
++                : "flex flex-wrap items-center justify-between gap-2 border-b border-navy/10 px-3 py-2")
++            : (workspace
++                ? "flex flex-col gap-3 border-b border-white/15 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5"
++                : "flex flex-col gap-3 border-b border-navy/10 px-4 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-5")
+         }
+       >
+-        <div>
+-          <h2 id="conversation-heading" className="text-lg font-semibold">
++        {/*
++          Embedded, the museum's own title bar already reads
++          "EVOLVE — G3 · Local knowledge", so repeating it here only ate the
++          transcript. The heading stays in the accessibility tree, because the
++          section is labelled by it.
++        */}
++        <div className={embedded ? "contents" : undefined}>
++          <h2
++            id="conversation-heading"
++            className={embedded ? "sr-only" : "text-lg font-semibold"}
++          >
+             {t(locale, "conversation")}
+           </h2>
+-          <p className={workspace ? "mt-1 font-mono text-xs text-white/75" : "mt-1 font-mono text-xs text-slate"}>
+-            {tf(locale, "generationMeta", { generation, method, era })}
+-          </p>
++          {embedded ? null : (
++            <p className={workspace ? "mt-1 font-mono text-xs text-white/75" : "mt-1 font-mono text-xs text-slate"}>
++              {tf(locale, "generationMeta", { generation, method, era })}
++            </p>
++          )}
+         </div>
+         {confirmingClear ? (
+           <div className="max-w-xs rounded-xl border border-navy/15 bg-cloud p-3 text-navy">
+@@ -260,7 +287,11 @@ export function ChatPanel({
+       </ol>
+ 
+       <form
+-        className="border-t border-navy/10 px-4 py-4 sm:px-5"
++        className={
++          embedded
++            ? "border-t border-navy/10 px-3 py-3"
++            : "border-t border-navy/10 px-4 py-4 sm:px-5"
++        }
+         onSubmit={(event) => {
+           event.preventDefault();
+           void send();
+@@ -272,14 +303,18 @@ export function ChatPanel({
+         <textarea
+           id="message"
+           name="message"
+-          rows={3}
++          rows={embedded ? 2 : 3}
+           dir="auto"
+           lang={localeLanguage(locale)}
+           value={draft}
+           disabled={sending}
+           aria-invalid={visibleError ? true : undefined}
+           aria-describedby={visibleError ? "composer-error" : "composer-status"}
+-          className="mt-2 w-full resize-none rounded-xl border border-navy/15 bg-white px-3 py-3 text-base text-navy outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric disabled:bg-cloud disabled:text-slate"
++          className={
++            embedded
++              ? "mt-1 w-full resize-none rounded-xl border border-navy/15 bg-white px-3 py-2 text-base text-navy outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric disabled:bg-cloud disabled:text-slate"
++              : "mt-2 w-full resize-none rounded-xl border border-navy/15 bg-white px-3 py-3 text-base text-navy outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric disabled:bg-cloud disabled:text-slate"
++          }
+           placeholder={t(locale, "placeholder")}
+           onChange={(event) => {
+             setDraft(event.target.value);
+@@ -299,7 +334,11 @@ export function ChatPanel({
+           <p
+             id={visibleError ? "composer-error" : "composer-status"}
+             role={visibleError ? "alert" : undefined}
+-            className={workspace ? "text-sm leading-6 text-white/80" : "text-sm leading-6 text-slate"}
++            className={
++              embedded && !visibleError
++                ? "sr-only"
++                : (workspace ? "text-sm leading-6 text-white/80" : "text-sm leading-6 text-slate")
++            }
+           >
+             {visibleError ??
+               (sending
 diff --git a/src/integration/gameMap.ts b/src/integration/gameMap.ts
 index 6c623ab..056aeb0 100644
 --- a/src/integration/gameMap.ts

@@ -154,17 +154,33 @@ git apply /chemin/vers/evolve-side.patch
 npm run typecheck      # vert
 ```
 
-`src/app/App.tsx` y gagne une requête `?embed` : quand elle est présente,
-l'en-tête de page laisse la place à un bandeau mince qui ne garde que le choix
-de la langue et l'état de connexion — ce dont le visiteur a encore besoin. Hors
-iframe, à l'adresse normale, rien ne change.
+`src/app/App.tsx` gagne une requête `?embed`. Quand elle est présente :
+
+- l'en-tête de page laisse la place à un bandeau mince qui ne garde que le choix
+  de la langue et l'état de connexion ;
+- `ChatPanel` prend la hauteur de la fenêtre au lieu de `70vh`, et son propre
+  titre « Conversation · Génération N » passe en `sr-only` — la barre du musée
+  le dit déjà. Le composeur est resserré (deux lignes de saisie, marges
+  réduites), et sa note de pied reste lue par les lecteurs d'écran sans occuper
+  la place à l'écran.
+
+Hors iframe, à l'adresse normale, **rien ne change** : tout est conditionné à
+`embedded`.
 
 Le musée demande déjà ce mode : il charge `${EVOLVE_ORIGIN}/?embed=1`. Un EVOLVE
 qui ne connaît pas le paramètre l'ignore, donc le musée n'attend pas le
 déploiement pour fonctionner.
 
-Mesuré avant / après, fenêtre de 412 px : le haut de la conversation remonte, et
-sur mobile les quatre langues tiennent sur deux lignes au lieu de quatre.
+Mesuré dans une fenêtre de 412 × 680 px, la zone de conversation elle-même :
+
+| | avant | après |
+| --- | --- | --- |
+| bandeau du panneau | 137 px | 61 px |
+| **transcript visible** | **109 px** | **289 px** |
+| composeur | 285 px | 181 px |
+
+Sur mobile (390 px), le transcript passe de 40 px à 189 px, et les quatre
+langues tiennent sur deux lignes au lieu de quatre.
 
 ## Lancer les deux en local
 
