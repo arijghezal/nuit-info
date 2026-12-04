@@ -1,0 +1,176 @@
+diff --git a/src/app/App.tsx b/src/app/App.tsx
+index 78f41d7..2075f24 100644
+--- a/src/app/App.tsx
++++ b/src/app/App.tsx
+@@ -27,8 +27,24 @@ function statusKey(status: ReturnType<typeof generationStatus>) {
+   return "statusLocked" as const;
+ }
+ 
++/**
++ * Embedded mode: the museum shows EVOLVE in a small floating window and
++ * already names it in its own title bar. The page header would repeat that
++ * name and eat roughly 300px before the first line of conversation, so it is
++ * replaced by a slim strip keeping only what the visitor still needs there:
++ * the language choice and the connection status.
++ */
++function isEmbedded(): boolean {
++  try {
++    return new URLSearchParams(window.location.search).has("embed");
++  } catch {
++    return false;
++  }
++}
++
+ export default function App() {
+   const progress = useMuseumProgress();
++  const [embedded] = useState(isEmbedded);
+   const { locale, setLocale } = useLocale();
+   const connection = useConnection();
+   const applyUpdate = useAppUpdate();
+@@ -50,34 +66,45 @@ export default function App() {
+         {quizGeneration ? t(locale, "skipQuiz") : t(locale, "skip")}
+       </a>
+ 
+-      <header className="bg-navy text-white">
+-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+-          <div className="flex items-center gap-3">
+-            <span
+-              aria-hidden="true"
+-              className="grid size-11 shrink-0 place-items-center rounded-xl bg-panel font-mono text-lg font-semibold text-gold"
+-            >
+-              Ev
+-            </span>
+-            <div>
+-              <p dir="ltr" className="font-mono text-xs tracking-[0.18em] text-gold uppercase">
+-                2006 — 2046
+-              </p>
+-              <h1 className="text-2xl leading-none font-semibold tracking-tight">
+-                EVOLVE
+-              </h1>
++      {embedded ? (
++        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-navy px-3 py-2 text-white">
++          <LanguageSelect locale={locale} onChange={setLocale} />
++          <ConnectionStatus locale={locale} phase={connection} />
++        </div>
++      ) : (
++        <header className="bg-navy text-white">
++          <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
++            <div className="flex items-center gap-3">
++              <span
++                aria-hidden="true"
++                className="grid size-11 shrink-0 place-items-center rounded-xl bg-panel font-mono text-lg font-semibold text-gold"
++              >
++                Ev
++              </span>
++              <div>
++                <p dir="ltr" className="font-mono text-xs tracking-[0.18em] text-gold uppercase">
++                  2006 — 2046
++                </p>
++                <h1 className="text-2xl leading-none font-semibold tracking-tight">
++                  EVOLVE
++                </h1>
++              </div>
++            </div>
++            <div className="flex max-w-xl flex-col items-start gap-3">
++              <p className="max-w-xs text-sm leading-6 text-white/80">{t(locale, "tagline")}</p>
++              <LanguageSelect locale={locale} onChange={setLocale} />
++              {locale === "mey" ? (
++                <p className="max-w-md text-sm leading-6 text-white/80">{t(locale, "hassaniyaScope")}</p>
++              ) : null}
++              <ConnectionStatus locale={locale} phase={connection} />
+             </div>
+           </div>
+-          <div className="flex max-w-xl flex-col items-start gap-3">
+-            <p className="max-w-xs text-sm leading-6 text-white/80">{t(locale, "tagline")}</p>
+-            <LanguageSelect locale={locale} onChange={setLocale} />
+-            {locale === "mey" ? (
+-              <p className="max-w-md text-sm leading-6 text-white/80">{t(locale, "hassaniyaScope")}</p>
+-            ) : null}
+-            <ConnectionStatus locale={locale} phase={connection} />
+-          </div>
+-        </div>
+-      </header>
++        </header>
++      )}
++
++      {embedded && locale === "mey" ? (
++        <p className="bg-navy px-3 pb-2 text-xs leading-5 text-white/80">{t(locale, "hassaniyaScope")}</p>
++      ) : null}
+ 
+       {applyUpdate ? (
+         <UpdateNotice
+diff --git a/src/integration/gameMap.ts b/src/integration/gameMap.ts
+index 6c623ab..056aeb0 100644
+--- a/src/integration/gameMap.ts
++++ b/src/integration/gameMap.ts
+@@ -1,27 +1,45 @@
+ import type { GenerationId } from "../engines/types.ts";
+ 
+ /**
+- * PLACEHOLDER game-to-generation map.
+- * These IDs are not real museum games. Replace this object when the museum
+- * team confirms its game IDs. Generation 1 needs no completed game.
+- * A game unlocks the generation stored here; the count is not assumed to
+- * equal the generation number.
++ * Musée des Causalités game-to-generation map.
++ *
++ * The ids are the museum's eight playable rooms, named as the shared
++ * knowledge base names them (innovations_rag_fr_improved_v1.1.json): the
++ * entries H01-H04 and F01-F04, which are exactly the eight that define a
++ * "jeu". The museum sends these ids and nothing else; the generation is
++ * derived here.
++ *
++ * A game unlocks the generation whose era contains its year, so the engine
++ * that answers is always the engine of the period the visitor has reached.
++ * The count is not the generation number: eight rooms, five generations.
++ *
++ *   H01 cloud computing   2006  -> 1   (2006-2012, rules)
++ *   H02 CRISPR-Cas9       2012  -> 1
++ *   H03 AlphaGo           2016  -> 2   (2013-2020, intent + context)
++ *   H04 ChatGPT / LLM     2022  -> 3   (2021-2026, local knowledge)
++ *   F01 subsea datacenter 2032  -> 4   (2027-2035, workflow planner)
++ *   F02 time-pact society 2035  -> 4
++ *   F03 regeneration      2040  -> 5   (2036-2046, fact + future)
++ *   F04 the 2046 city     2046  -> 5
+  */
+ export const gameGenerationMap: Readonly<Record<string, GenerationId>> = {
+-  "game-example-1": 2,
+-  "game-example-2": 3,
+-  "game-example-3": 4,
+-  "game-example-4": 5,
++  H01: 1,
++  H02: 1,
++  H03: 2,
++  H04: 3,
++  F01: 4,
++  F02: 4,
++  F03: 5,
++  F04: 5,
+ };
+ 
+-export const placeholderGameOrder = [
+-  "game-example-1",
+-  "game-example-2",
+-  "game-example-3",
+-  "game-example-4",
+-] as const;
++/** The museum's chronological room order. */
++export const museumGameOrder = ["H01", "H02", "H03", "H04", "F01", "F02", "F03", "F04"] as const;
+ 
+-export const MAX_COMPLETED_GAMES = placeholderGameOrder.length;
++/** Kept so the development simulator and its tests keep compiling. */
++export const placeholderGameOrder = museumGameOrder;
++
++export const MAX_COMPLETED_GAMES = museumGameOrder.length;
+ 
+ export function isGenerationId(value: number): value is GenerationId {
+   return value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
+@@ -30,7 +48,7 @@ export function isGenerationId(value: number): value is GenerationId {
+ export function generationForCompletedCount(count: number): GenerationId | null {
+   if (!Number.isInteger(count) || count < 0 || count > MAX_COMPLETED_GAMES) return null;
+   if (count === 0) return 1;
+-  const id = placeholderGameOrder[count - 1];
++  const id = museumGameOrder[count - 1];
+   if (!id) return null;
+   return gameGenerationMap[id] ?? null;
+ }

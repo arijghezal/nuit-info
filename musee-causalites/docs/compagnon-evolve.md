@@ -138,21 +138,33 @@ vireront au rouge : `src/integration/museum.test.ts`, lignes 73 et 229,
 salles terminées dans l'ordre chronologique donnent `H02`, donc la génération
 `1` : la valeur attendue devient `toBe(1)`. Les autres tests ne bougent pas.
 
-### 3. Facultatif, mais ça se voit : un mode embarqué
+### 3. Le mode embarqué — déjà écrit, à appliquer
 
 Dans une fenêtre de 412 px, l'en-tête d'EVOLVE — logo, nom, accroche, quatre
-boutons de langue, état de connexion — occupe environ 300 px avant la première
-ligne de conversation, et le nom « EVOLVE » apparaît deux fois, puisque la
-fenêtre du musée le porte déjà. Une requête qui masque ce bloc suffirait :
+boutons de langue, état de connexion — occupait environ 300 px avant la première
+ligne de conversation, et le nom « EVOLVE » apparaissait deux fois, puisque la
+fenêtre du musée le porte déjà.
 
-```tsx
-const embarque = new URLSearchParams(location.search).has("embed");
-// …
-{embarque ? null : <header className="bg-navy text-white">…</header>}
+Le correctif est écrit et vérifié : **[`evolve-side.patch`](evolve-side.patch)**
+contient à la fois ce mode embarqué et la carte des jeux du point 2.
+
+```bash
+cd AI_chatbot
+git apply /chemin/vers/evolve-side.patch
+npm run typecheck      # vert
 ```
 
-Le musée chargerait alors `${EVOLVE_ORIGIN}/?embed=1`. Le sélecteur de langue
-mérite de rester visible : il faudrait le déplacer hors de l'en-tête masquée.
+`src/app/App.tsx` y gagne une requête `?embed` : quand elle est présente,
+l'en-tête de page laisse la place à un bandeau mince qui ne garde que le choix
+de la langue et l'état de connexion — ce dont le visiteur a encore besoin. Hors
+iframe, à l'adresse normale, rien ne change.
+
+Le musée demande déjà ce mode : il charge `${EVOLVE_ORIGIN}/?embed=1`. Un EVOLVE
+qui ne connaît pas le paramètre l'ignore, donc le musée n'attend pas le
+déploiement pour fonctionner.
+
+Mesuré avant / après, fenêtre de 412 px : le haut de la conversation remonte, et
+sur mobile les quatre langues tiennent sur deux lignes au lieu de quatre.
 
 ## Lancer les deux en local
 
