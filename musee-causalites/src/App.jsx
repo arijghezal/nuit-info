@@ -4,6 +4,7 @@ import Frise from './pages/Frise.jsx';
 import Room from './pages/Room.jsx';
 import Fin from './pages/Fin.jsx';
 import Annexe from './pages/Annexe.jsx';
+import Controle from './pages/Controle.jsx';
 import { Toasts } from './components/Layout.jsx';
 
 export default function App() {
@@ -13,6 +14,7 @@ export default function App() {
   else if (name === 'salle') page = <Room key={param} id={param} />;
   else if (name === 'fin') page = <Fin />;
   else if (name === 'annexe') page = <Annexe />;
+  else if (name === 'controle') page = <Controle focus={param} />;
   else page = <Accueil />;
   return (
     <>

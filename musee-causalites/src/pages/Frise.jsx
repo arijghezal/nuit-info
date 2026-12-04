@@ -119,6 +119,9 @@ export default function Frise() {
             <span className="chip"><Icon name="check" size={12} /> Terminée</span>
             <span className="chip"><Icon name="lock" size={12} /> Souvenir flou</span>
             <span className="chip mono">{doneCount}/{total} salles</span>
+            <a href="#/controle" className="ct-verif ct-verif--sombre">
+              <Icon name="shield" /> Vérifier ce total
+            </a>
           </div>
           {isDone('cite') && (
             <p style={{ marginTop: 20 }}>

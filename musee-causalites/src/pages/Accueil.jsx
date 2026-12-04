@@ -81,6 +81,12 @@ export default function Accueil() {
               <div><dt className="mono">Mini-jeux</dt><dd>8</dd></div>
               <div><dt className="mono">Années</dt><dd>40</dd></div>
             </dl>
+            {/* Le chiffre « 8 » n'est pas à croire sur parole : il se vérifie. */}
+            <p style={{ marginTop: 16 }}>
+              <a href="#/controle" className="ct-verif">
+                <Icon name="shield" /> D’où viennent ces 8 inventions ? Vérifier les sources
+              </a>
+            </p>
           </div>
           <HeroIllustration />
         </section>

@@ -52,6 +52,7 @@ fait naître l'IA générative de 2022, qui ouvre à son tour le futur.
 | 7 | 2040 | La régénération humaine | **Le code de la régénération** | Programmation biologique |
 | 8 | 2046 | La Cité 2046 | **Bâtir la Cité** | Construction |
 | — | 2006→2046 | *La dernière pensée humaine* (annexe) | **Aventure pixel 2D, 5 chapitres** | Exploration narrative |
+| — | — | *Contrôle des sources* (`#/controle`) | **Vérifier le chiffre « 8 »** | Qualité de la donnée |
 
 Les salles 1 à 4 présentent des **faits réels** ; les salles 5 à 8 sont des **projections**
 assumées comme telles, signalées par un badge et un avertissement dans chaque jeu.
@@ -159,6 +160,79 @@ sans casser le fil narratif.
 
 ---
 
+## Le contrôle des sources — défi BGH
+
+> « Votre application affiche un chiffre. Comment l'utilisateur peut-il savoir s'il peut s'y fier ? »
+
+Le musée répète partout le même chiffre : **8 inventions recensées entre 2006 et 2046**, sur la
+page d'accueil, dans la barre de progression, sur la frise. Ce chiffre n'est écrit en dur nulle
+part : il est calculé à partir d'un registre de sources ([`registre.js`](src/data/registre.js)),
+par quatre règles. La page **`#/controle`** est l'endroit où on le démonte.
+
+Les trois endroits où le chiffre s'affiche y mènent : la pastille `n/8` de la barre supérieure,
+la mention sous le « 8 » de l'accueil, la légende de la frise. Chaque salle renvoie en plus à sa
+propre ligne de registre (`#/controle/<id>`).
+
+### 1. D'où vient le résultat
+
+Le registre contient, pour chacune des huit salles : l'année, la source, la pièce justificative,
+qui l'a saisie et quand, et un **niveau de confiance** — source primaire, source secondaire, ou
+*hypothèse d'équipe* pour les quatre projections, parce qu'une projection n'est pas une source.
+
+```
+TOTAL = nombre d'entrées qui passent R1, R2 et R3.  R4 ne retire rien : elle signale.
+
+R1  une entrée sans date ne compte pas          → écarte
+R2  l'année tient dans la fenêtre 2006 – 2046   → écarte
+R3  une invention, une seule entrée             → écarte (la saisie la plus ancienne fait foi)
+R4  une cause est antérieure à sa conséquence   → signale
+```
+
+La clé de doublon de R3 — le nom en minuscules, sans accents, sans articles élidés ni ponctuation —
+est affichée sur chaque ligne, pour qu'on voie de ses yeux *pourquoi* deux lignes se télescopent.
+
+### 2. Rejouer une incohérence
+
+Quatre pannes de données, injectées dans le registre d'un clic. Le chiffre en haut de page change
+aussitôt, et la page montre côte à côte **ce que le musée afficherait** et **ce qu'il afficherait
+après correction**, frise comprise.
+
+| # | Panne | Règle | Effet mesuré |
+|---|-------|-------|--------------|
+| 01 | ChatGPT saisi deux fois par deux tables | R3 | Le musée afficherait **9** salles pour **8** inventions distinctes |
+| 02 | L'année de CRISPR laissée vide | R1 | Le total tombe à **7**, et 2040 reste fermée faute de cause datable |
+| 03 | AlphaGo saisi `1996` au lieu de `2016` | R2 | Le total tombe à **7**, et 2022 perd une de ses causes |
+| 04 | La régénération saisie `2010` au lieu de `2040` | R4 | **Le total ne bouge pas** — c'est le classement qui est faux |
+
+Le quatrième cas est là exprès : une anomalie peut laisser le compte parfaitement juste et le
+classement parfaitement faux. Les cas 02 et 03 montrent la cascade — une date perdue ne retire pas
+seulement une salle, elle rend un lien causal invérifiable et en ferme une autre à tort.
+
+### 3. Décider, et laisser une trace
+
+Pour chaque anomalie : **accepter la correction** ou **laisser à vérifier**. Le motif est
+obligatoire — une décision sans raison n'est pas traçable — et des motifs tout faits sont proposés
+dans les deux sens, y compris les bons motifs de douter.
+
+Accepter répare le chiffre en haut de page. Laisser à vérifier garde l'anomalie visible, jusque
+dans la barre supérieure de toutes les pages (« Contrôle en cours »).
+
+Tout part au **journal des décisions** : horodatage, identifiant, règle, effet chiffré, décision et
+motif. Rien n'y est jamais réécrit — revenir sur un choix ajoute une ligne au-dessus de l'ancienne,
+qui reste lisible ; seule la plus récente par sujet porte la mention **en vigueur**. Le journal
+s'exporte en JSON et survit au rechargement (`musee-causalites:controle:v1`).
+
+### 4. Vérifier vous-même
+
+Nous affirmons avoir contrôlé toutes les dates. Un formulaire — nom, date, source — passe
+l'entrée proposée dans **exactement les quatre mêmes règles**, affiche le verdict règle par règle
+et dit ce que le total deviendrait. R3 y distingue le doublon certain du *doublon probable*, qu'elle
+ne tranche pas : c'est à l'utilisateur de le faire. Là aussi, « je suis d'accord » ou « le contrôle
+se trompe », avec motif, et direction le journal : contester n'efface rien, l'objection est
+consignée à côté du calcul qu'elle vise.
+
+---
+
 ## Accessibilité
 
 - Navigation complète au clavier, liens d'évitement, `aria-label` sur les grilles de jeu.
@@ -174,13 +248,15 @@ sans casser le fil narratif.
 ```
 src/
 ├── data/nodes.js          Les 8 salles : fiches, causes, époque d'interface
+├── data/registre.js       Le registre des sources, les 4 règles, les 4 incohérences rejouables
 ├── state/progress.jsx     Progression, déblocage causal, localStorage
+├── state/controle.js      Le journal des décisions (motif, horodatage, historique)
 ├── router.js              Routeur à base de hash
-├── pages/                 Accueil · Frise · Salle · Fin
+├── pages/                 Accueil · Frise · Salle · Fin · Contrôle
 ├── games/                 Un dossier par mini-jeu (logique séparée de l'affichage)
 │   └── pensee/            Le nœud isolé : art.js · engine.js · world.js · story.js · ct.js · puzzles/
 ├── components/            Icônes SVG, barre, modale, toasts
-└── styles/                base.css · eras.css (les 8 époques) · pages.css · games.css
+└── styles/                base.css · eras.css (les 8 époques) · pages.css · games.css · controle.css
 ```
 
 La logique de chaque jeu est isolée dans des modules sans React (`sim.js`, `engine.js`,
@@ -202,6 +278,9 @@ Le sujet demandait d'inspirer, pas de tromper :
   et 5 sont marqués **scénario de fiction** : le jeu ne dit jamais que l'IA rend bête, mais que
   certains schémas de dépendance réduisent les occasions de s'exercer à raisonner ;
 - les solutions présentées ne prétendent pas que les problèmes sont résolus.
+
+Et parce qu'affirmer « nous avons vérifié » ne vaut rien sans preuve, le musée ouvre son registre :
+voir **[le contrôle des sources](#le-contrôle-des-sources--défi-bgh)**.
 
 ---
 

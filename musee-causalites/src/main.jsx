@@ -17,6 +17,7 @@ import './styles/eras.css';
 import './styles/pages.css';
 import './styles/games.css';
 import './styles/pensee.css';
+import './styles/controle.css';
 import App from './App.jsx';
 import { ProgressProvider } from './state/progress.jsx';
 

@@ -119,6 +119,10 @@ export default function Room({ id }) {
                       <Icon name="arrowUp" size={12} /> Mène à : {c.year} · {isUnlocked(c.id) ? c.title : 'souvenir flou'}
                     </span>
                   ))}
+                  {/* La date de cette salle vient d'une ligne de registre : la voici. */}
+                  <a href={`#/controle/${id}`} className="e-badge">
+                    <Icon name="shield" size={12} /> D’où vient la date de {node.year} ?
+                  </a>
                 </div>
               </div>
               <div className="e-note mono" style={{ textAlign: 'right' }}>

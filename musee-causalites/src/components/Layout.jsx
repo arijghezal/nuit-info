@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import logo from '../assets/logo-nuit-info-2026.png';
 import Icon from './Icon.jsx';
 import { useProgress } from '../state/progress.jsx';
+import { decisionEnVigueur, useControle } from '../state/controle.js';
 
 export function Sparkle({ size = 18, className = '', style }) {
   return (
@@ -13,6 +14,10 @@ export function Sparkle({ size = 18, className = '', style }) {
 
 export function Topbar({ dark = false, children }) {
   const { doneCount, total } = useProgress();
+  // Témoin de contrôle : visible sur toutes les pages tant qu'une anomalie
+  // rejouée n'a pas été tranchée en faveur de la correction.
+  const { scenario, journal } = useControle();
+  const enCours = scenario && decisionEnVigueur(journal, `scenario:${scenario}`)?.decision !== 'acceptee';
   return (
     <header className={`topbar ${dark ? 'topbar--dark' : ''}`}>
       <div className="container topbar__inner">
@@ -26,15 +31,27 @@ export function Topbar({ dark = false, children }) {
         <span className="topbar__spacer" />
         <nav className="topbar__nav" aria-label="Navigation principale">
           {children}
+          {enCours && (
+            <a href="#/controle" className="ct-temoin" title="Une incohérence de données est rejouée et n'a pas été tranchée">
+              <Icon name="alert" /> <span className="hide-sm">Contrôle en cours</span>
+            </a>
+          )}
           <a href="#/frise" className="btn btn--ghost btn--sm">
             <Icon name="map" /> <span className="hide-sm">La frise</span>
           </a>
-          <span className="progress-pill" title="Salles terminées">
+          <a
+            href="#/controle"
+            className="progress-pill"
+            style={{ textDecoration: 'none' }}
+            title={`${doneCount} salles terminées sur ${total} recensées — d'où vient ce total ?`}
+          >
             <span className="mono">{doneCount}/{total}</span>
             <span className="progress-pill__bar" aria-hidden="true">
               <span style={{ width: `${(doneCount / total) * 100}%` }} />
             </span>
-          </span>
+            <Icon name="shield" size={14} aria-hidden="true" />
+            <span className="sr-only">Contrôler l’origine de ce total</span>
+          </a>
         </nav>
       </div>
     </header>
