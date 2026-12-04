@@ -1,0 +1,318 @@
+/* ==========================================================================
+   LE COMPAGNON — mascotte flottante et fenêtre de conversation
+
+   Couches du musée : barre supérieure 40, modale 80, toasts 90, lien
+   d'évitement 100. Le compagnon se place à 70 : au-dessus de la barre, mais
+   sous les modales et sous le plein écran de « La dernière pensée humaine ».
+   Un robot n'a pas à couvrir une boîte de dialogue.
+   ========================================================================== */
+
+.cg {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 70;
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  /* Le conteneur ne doit rien intercepter : seuls ses enfants sont cliquables. */
+  pointer-events: none;
+}
+.cg > * { pointer-events: auto; }
+
+/* ------------------------------------------------------------- mascotte */
+
+.cg-bouton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 30% 20%, var(--navy-2), var(--navy) 70%);
+  box-shadow: var(--shadow), 0 0 0 2px rgba(234, 196, 49, 0.55);
+  color: #fff;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+  animation: cg-flotte 4s ease-in-out infinite;
+}
+.cg-bouton:hover { transform: translateY(-3px) scale(1.04); box-shadow: var(--shadow-lg), 0 0 0 3px var(--gold); }
+.cg-bouton:active { transform: translateY(-1px) scale(.99); }
+.cg.is-ouvert .cg-bouton { animation: none; }
+
+.cg-bouton__pastille {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 24px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--navy);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .02em;
+  box-shadow: 0 2px 8px -2px rgba(21, 38, 81, .5);
+}
+
+/* Une évolution annoncée par EVOLVE : deux secondes de fierté. */
+.cg.is-fete .cg-bouton {
+  animation: cg-fete 1.3s var(--ease) 2;
+}
+.cg.is-fete .cg-bouton__pastille { background: var(--gold-2); }
+
+/* -------------------------------------------------------------- bulle */
+
+.cg-bulle {
+  position: relative;
+  max-width: 236px;
+  margin: 0;
+  padding: 12px 30px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r) var(--r) 4px var(--r);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  font-size: .86rem;
+  line-height: 1.45;
+  color: var(--navy);
+  animation: cg-entre .35s var(--ease) both;
+}
+.cg-bulle__x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+.cg-bulle__x:hover { background: var(--bg-2); color: var(--navy); }
+
+/* ------------------------------------------------------------- fenêtre */
+
+.cg-fen {
+  display: flex;
+  flex-direction: column;
+  /* EVOLVE affiche sa propre en-tête dans l'iframe : on lui laisse de quoi
+     respirer sous elle, sans couvrir la page plus que nécessaire. */
+  width: 412px;
+  height: min(680px, calc(100dvh - 130px));
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+  animation: cg-entre .28s var(--ease) both;
+}
+.cg-fen.is-cachee { display: none; }
+.cg-fen.is-reduite { height: auto; }
+
+.cg-fen__tete {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--navy);
+  color: #fff;
+}
+.cg-fen__avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+  box-shadow: inset 0 0 0 1px rgba(234, 196, 49, .35);
+}
+.cg-fen__ident { display: grid; gap: 1px; min-width: 0; }
+.cg-fen__ident strong { font-size: .98rem; letter-spacing: -.01em; }
+.cg-fen__gen {
+  font-size: .68rem;
+  color: var(--gold-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cg-fen__act {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  transition: background .2s;
+}
+.cg-fen__act:hover { background: rgba(234, 196, 49, .9); color: var(--navy); }
+
+.cg-fen__corps {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+}
+.cg-fen__cadre {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.cg-fen__attente {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+  font-size: .74rem;
+  color: var(--muted);
+}
+.cg-fen__attente svg { animation: cg-tourne 1.1s linear infinite; }
+
+.cg-fen__diag {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fdf1d8;
+  border-top: 1px solid var(--gold);
+  font-size: .7rem;
+  line-height: 1.45;
+  color: #8c6205;
+}
+.cg-fen__diag svg { flex: none; margin-top: 2px; }
+.cg-fen__diag > span { flex: 1; min-width: 0; }
+.cg-fen__diag-x {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: .65;
+}
+.cg-fen__diag-x:hover { opacity: 1; background: rgba(140, 98, 5, .14); }
+
+/* ====================================================== les cinq âges
+
+   Une seule silhouette, cinq états d'outillage. La génération affichée est
+   toujours celle qu'EVOLVE annonce : voir state/evolve.js.
+   ==================================================================== */
+
+.cg-m { overflow: visible; }
+.cg-m__tete { fill: var(--cg-corps); }
+.cg-m__oeil { fill: var(--cg-oeil); }
+.cg-m__eclat { fill: #fff; opacity: .9; }
+.cg-m__oreille { fill: var(--cg-corps); opacity: .75; }
+.cg-m__tige { stroke: var(--cg-corps); stroke-width: 2.4; stroke-linecap: round; }
+.cg-m__pointe { fill: var(--cg-oeil); }
+.cg-m__sourire { fill: none; stroke: var(--cg-oeil); stroke-width: 2; stroke-linecap: round; opacity: .85; }
+.cg-m__points circle { fill: var(--cg-oeil); opacity: .85; }
+.cg-m__halo { fill: var(--cg-oeil); opacity: 0; }
+.cg-m__anneau ellipse { fill: none; stroke: var(--cg-anneau); stroke-width: 1.6; opacity: .85; }
+.cg-m__anneau circle { fill: var(--cg-anneau); }
+.cg-m__etincelles path { fill: var(--gold-2); }
+
+/* 1 · 2006–2012 — des règles : gris, un seul segment pour tout regard */
+.cg-m--1 { --cg-corps: #7c859c; --cg-oeil: #c98a0b; }
+/* 2 · 2013–2020 — intention et contexte : le bleu plat de l'époque */
+.cg-m--2 { --cg-corps: #2447a8; --cg-oeil: #e6eefb; }
+/* 3 · 2021–2026 — connaissances locales : l'or du musée, et des sources */
+.cg-m--3 { --cg-corps: var(--navy); --cg-oeil: var(--gold); }
+.cg-m--3 .cg-m__halo { opacity: .07; }
+/* 4 · 2027–2035 — planification : une orbite de tâches */
+.cg-m--4 { --cg-corps: var(--navy); --cg-oeil: var(--gold); --cg-anneau: var(--gold-2); }
+.cg-m--4 .cg-m__halo { opacity: .1; }
+/* 5 · 2036–2046 — faits et scénarios : deux orbites, et de la lumière */
+.cg-m--5 { --cg-corps: var(--navy-2); --cg-oeil: var(--gold-2); --cg-anneau: var(--gold); }
+.cg-m--5 .cg-m__halo { opacity: .16; }
+.cg-m--5 .cg-m__tete { opacity: .92; }
+
+/* mouvements de repos */
+.cg-m__yeux { transform-box: fill-box; transform-origin: center; animation: cg-cligne 5.4s ease-in-out infinite; }
+.cg-m__pointe { transform-box: fill-box; transform-origin: center; animation: cg-pulse 2.6s ease-in-out infinite; }
+.cg-m__anneau { transform-box: fill-box; transform-origin: center; animation: cg-orbite 11s linear infinite; }
+.cg-m__anneau--2 { animation-duration: 8s; animation-direction: reverse; }
+.cg-m__etincelles { transform-box: fill-box; transform-origin: center; animation: cg-scintille 3.4s ease-in-out infinite; }
+
+@keyframes cg-flotte {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes cg-cligne {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(.08); }
+}
+@keyframes cg-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: .72; }
+}
+@keyframes cg-orbite {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes cg-scintille {
+  0%, 100% { opacity: .35; }
+  50% { opacity: 1; }
+}
+@keyframes cg-fete {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-9px) rotate(-7deg); }
+  60% { transform: translateY(-4px) rotate(6deg); }
+}
+@keyframes cg-tourne { to { transform: rotate(360deg); } }
+@keyframes cg-entre {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------------------- mobile */
+
+@media (max-width: 560px) {
+  .cg { left: 12px; right: 12px; bottom: 12px; gap: 10px; }
+  .cg-fen {
+    width: auto;
+    height: min(78dvh, 580px);
+    border-radius: var(--r);
+  }
+  .cg-bouton { width: 58px; height: 58px; }
+  .cg-bulle { max-width: none; }
+}
+
+/* Écran très bas (paysage sur téléphone) : la fenêtre prend ce qu'elle peut. */
+@media (max-height: 520px) {
+  .cg-fen { height: calc(100dvh - 90px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-bouton,
+  .cg-m__yeux,
+  .cg-m__pointe,
+  .cg-m__anneau,
+  .cg-m__etincelles,
+  .cg-fen,
+  .cg-bulle,
+  .cg-fen__attente svg,
+  .cg.is-fete .cg-bouton {
+    animation: none;
+  }
+  .cg-bouton { transition: none; }
+}

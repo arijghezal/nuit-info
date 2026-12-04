@@ -6,6 +6,7 @@ import Fin from './pages/Fin.jsx';
 import Annexe from './pages/Annexe.jsx';
 import Controle from './pages/Controle.jsx';
 import { Toasts } from './components/Layout.jsx';
+import Compagnon from './components/Compagnon.jsx';
 
 export default function App() {
   const { name, param } = useRoute();
@@ -20,6 +21,8 @@ export default function App() {
     <>
       {page}
       <Toasts />
+      {/* Hors du routeur : l'iframe d'EVOLVE survit au changement de salle. */}
+      <Compagnon />
     </>
   );
 }

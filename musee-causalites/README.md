@@ -233,6 +233,37 @@ consignée à côté du calcul qu'elle vise.
 
 ---
 
+## Le compagnon EVOLVE
+
+Une mascotte attend en bas à droite, sur toutes les salles. Au clic, une fenêtre
+flottante s'ouvre : le musée reste visible et utilisable derrière elle, on ne
+change pas de page.
+
+La conversation est celle d'[EVOLVE](https://github.com/omarlassoued911/AI_chatbot),
+servie telle quelle dans une iframe — cinq générations de moteur, quatre langues,
+recherche sémantique locale. Le musée n'en réécrit rien : il fournit le cadre et
+raconte où en est le visiteur.
+
+**Plus la frise avance, plus l'intelligence qui vous répond est outillée.** Le
+musée envoie la liste des salles terminées — `H01`…`F04`, les identifiants de la
+base de connaissances partagée — et EVOLVE en déduit sa génération : règles en
+2006, intention et contexte en 2016, connaissances locales en 2022,
+planification en 2031, faits et scénarios en 2040. La mascotte prend le visage
+de la génération active.
+
+Le musée ne débloque jamais une génération lui-même. Il n'envoie que
+`completedGameIds`, et son code ne contient aucune table salle → génération : il
+n'a pas de quoi mentir. La génération ne lui revient que par un message
+d'EVOLVE validé — bonne fenêtre, bonne origine, bonne version.
+
+> **Mise en service.** EVOLVE n'accepte la progression que s'il a été construit
+> avec `VITE_MUSEUM_ORIGIN` = l'origine exacte du musée, et sa table de jeux
+> contient encore des identifiants provisoires. Les deux se règlent dans le dépôt
+> d'EVOLVE. Sans cela la conversation fonctionne, mais le compagnon reste en
+> génération 1. Tout est détaillé dans **[docs/compagnon-evolve.md](docs/compagnon-evolve.md)**.
+
+---
+
 ## Accessibilité
 
 - Navigation complète au clavier, liens d'évitement, `aria-label` sur les grilles de jeu.
@@ -251,16 +282,20 @@ src/
 ├── data/registre.js       Le registre des sources, les 4 règles, les 4 incohérences rejouables
 ├── state/progress.jsx     Progression, déblocage causal, localStorage
 ├── state/controle.js      Le journal des décisions (motif, horodatage, historique)
+├── state/evolve.js        L'état du compagnon et le fil postMessage avec EVOLVE
+├── evolve/                config.js (origine) · gameIds.js (salle ↔ H01…F04) · protocol.js
 ├── router.js              Routeur à base de hash
 ├── pages/                 Accueil · Frise · Salle · Fin · Contrôle
 ├── games/                 Un dossier par mini-jeu (logique séparée de l'affichage)
 │   └── pensee/            Le nœud isolé : art.js · engine.js · world.js · story.js · ct.js · puzzles/
-├── components/            Icônes SVG, barre, modale, toasts
-└── styles/                base.css · eras.css (les 8 époques) · pages.css · games.css · controle.css
+├── components/            Icônes SVG, barre, modale, toasts, Compagnon.jsx (mascotte + fenêtre)
+└── styles/                base.css · eras.css (les 8 époques) · pages.css · games.css · controle.css · compagnon.css
 ```
 
 La logique de chaque jeu est isolée dans des modules sans React (`sim.js`, `engine.js`,
-`bio.js`, `model.js`, `program.js`), ce qui permet de la tester directement en Node.
+`bio.js`, `model.js`, `program.js`), ce qui permet de la tester directement en Node. Le
+protocole du compagnon suit la même règle : `evolve/protocol.js` et `evolve/gameIds.js`
+n'importent pas React et se testent tels quels.
 
 ---
 
